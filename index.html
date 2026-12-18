@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compras do Natal no Sítio</title>
+<meta name="robots" content="noindex">
+<meta name="x-search" content="Lista de compras compartilhada para celular, feita para várias pessoas comprarem juntas no supermercado. Cada um marca o item que pegou e anota quanto pagou; a barra de baixo soma o gasto, o previsto e o saldo do orçamento. Tem busca e filtros por supermercado e por seção, como um checklist de mercado em grupo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ec,#141110);--card:light-dark(#fff,#1f1a18);--ink:light-dark(#1d1512,#f3ece6);--mute:light-dark(#6f625b,#b3a69e);--line:light-dark(#e8dfd4,#352c28);--red:#b3261e;--red2:light-dark(#b3261e,#d8453b);--green:light-dark(#1e6b3a,#4fb878);--gold:#e7b23c;--soft:light-dark(#fbe9e6,#3a1f1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;padding:12px 14px 10px;box-shadow:0 2px 10px #0003}
+.top{display:flex;align-items:center;gap:10px}
+h1{margin:0;font-size:22px;line-height:1.05;font-weight:800;font-stretch:112%;flex:1}
+.prog{font-size:13px;opacity:.9;white-space:nowrap}
+.bar{height:5px;background:#ffffff40;border-radius:9px;margin:8px 0 10px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+#q{width:100%;height:44px;border:0;border-radius:12px;padding:0 14px;font-size:16px;background:#fff;color:#1d1512}
+.row{display:flex;gap:8px;margin-top:8px}
+.dd{flex:1;height:40px;border-radius:10px;border:0;padding:0 8px 0 10px;font-size:14px;font-weight:600;background:#ffffffe6;color:#1d1512;display:flex;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap;overflow:hidden}
+.dd span{overflow:hidden;text-overflow:ellipsis}.dd i{font-style:normal;font-size:11px;opacity:.6}
+.dd.on{background:var(--gold);color:#2a1a00}#bLoja{flex:1.45}.tg{padding:0 10px}
+.tg{height:40px;border-radius:10px;border:1.5px solid #fff9;background:transparent;color:#fff;padding:0 12px;font-size:14px;font-weight:600;white-space:nowrap}
+.tg[aria-pressed=true]{background:#fff;color:var(--red)}
+.opts{display:grid;margin:10px 0}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--line);font-size:16px;cursor:pointer}
+.opt input{width:22px;height:22px;accent-color:var(--red);flex:none}.opt span{flex:1}.opt small{color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+</style>
+<header>
+ <div class="top"><h1>Compras do Natal</h1><span class="prog" id="prog">0 de 0</span></div>
+ <div class="bar"><i id="pbar"></i></div>
+ <input id="q" type="search" placeholder="Buscar produto ou prato…" autocomplete="off" aria-label="Buscar produto">
+ <div class="row">
+  <button class="dd" id="bLoja" aria-haspopup="dialog"><span>Supermercado</span><i>▼</i></button>
+  <button class="dd" id="bSec" aria-haspopup="dialog"><span>Seção</span><i>▼</i></button>
+  <button class="tg" id="pend" aria-pressed="false">Só faltando</button>
+ </div>
+</header>
+
+<style>
+main{max-width:720px;margin:0 auto;padding:6px 12px}
+#st{font-size:13px;color:var(--mute);text-align:center;padding:8px 4px 0}
+h2{font-size:15px;font-weight:800;font-stretch:112%;margin:18px 4px 8px;color:var(--green);display:flex;justify-content:space-between;gap:8px}
+h2 small{color:var(--mute);font-weight:600;font-stretch:100%}
+.it{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 6px;margin-bottom:8px}
+.it.ok{background:light-dark(#eef6f0,#16241b);border-color:light-dark(#bfdcc8,#28462f)}
+.ck{grid-row:1/3;width:44px;height:44px;border-radius:12px;border:2.5px solid var(--red2);background:transparent;display:grid;place-items:center;cursor:pointer;align-self:start}
+.it.ok .ck{background:var(--green);border-color:var(--green)}
+.ck svg{width:24px;height:24px;stroke:#fff;stroke-width:3.5;fill:none;opacity:0}.it.ok .ck svg{opacity:1}
+.nm{font-weight:700;line-height:1.25}.it.ok .nm{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--mute)}
+.meta{font-size:13px;color:var(--mute);line-height:1.35}
+.meta b{color:var(--ink);font-weight:600}.loja{color:var(--red2);font-weight:700}
+.dish{font-size:12.5px;color:var(--green)}
+.pay{grid-column:2;display:grid;gap:6px;margin-top:6px}
+.pay label{font-size:13px;color:var(--mute)}
+.val{width:120px;height:40px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;background:var(--bg);text-align:right}
+.onde,.outro{width:100%;height:40px;border:1.5px solid var(--line);border-radius:10px;padding:0 8px;font-size:16px;background:var(--bg);color:var(--ink)}
+.onde.dif{border-color:var(--gold);background:light-dark(#fff7e3,#2e2510)}
+[hidden]{display:none!important}.pay .f{display:grid;grid-template-columns:82px minmax(0,1fr);align-items:center;gap:8px}.val{width:100%}
+.who{font-size:12.5px;color:var(--green);font-weight:600}
+.est{font-size:11.5px;background:var(--soft);color:var(--red2);border-radius:6px;padding:1px 6px;margin-left:4px;font-weight:600}
+.del{border:0;background:none;color:var(--mute);font-size:13px;text-decoration:underline;min-height:40px}
+#vazio{text-align:center;color:var(--mute);padding:30px 10px;display:none}
+.add{width:100%;height:48px;border-radius:12px;border:2px dashed var(--line);background:none;font-weight:700;color:var(--red2);margin:14px 0 6px}
+</style>
+<main>
+ <p id="st">Conectando à lista compartilhada…</p>
+ <div id="lista"></div>
+ <p id="vazio">Nada encontrado com esses filtros.</p>
+ <button class="add" id="addBtn">+ Adicionar item que não estava na lista</button>
+</main>
+
+<style>
+footer{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--ink);color:var(--bg);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border:0;text-align:left;width:100%;cursor:pointer}
+footer div{font-size:12px;opacity:.8}footer b{display:block;font-size:17px;font-weight:800;opacity:1;font-stretch:108%}
+footer .sd b{color:var(--gold)}
+.ov{position:fixed;inset:0;background:#0008;z-index:9;display:none;align-items:flex-end}
+.ov.on{display:flex}
+.sh{background:var(--bg);width:100%;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+.sh h3{margin:0 0 4px;font-size:22px;font-weight:800;font-stretch:112%}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.big div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.big span{font-size:12.5px;color:var(--mute)}.big b{display:block;font-size:22px;font-weight:800}
+.big .neg b{color:var(--red2)}.big .pos b{color:var(--green)}
+.sh h4{margin:16px 0 6px;font-size:14px;color:var(--green)}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ln span:not(:first-child){text-align:right}.ln .m{color:var(--mute)}
+.fld{display:flex;gap:8px;align-items:center;margin-top:6px}
+.fld input,.fm input,.fm select{height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;background:var(--card);flex:1;width:100%}
+.btn{height:44px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:700;padding:0 16px}
+.btn.g{background:var(--line);color:var(--ink)}
+.fm{display:grid;gap:10px;margin-top:10px}
+.fm label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.note{font-size:12.5px;color:var(--mute);margin-top:12px}
+</style>
+<footer id="foot" role="button" tabindex="0" aria-label="Ver resumo e saldo">
+ <div>Gasto<b id="fGasto">R$ 0</b></div>
+ <div>Previsto<b id="fPrev">R$ 0</b></div>
+ <div class="sd" id="fSdL">Saldo<b id="fSaldo">—</b></div>
+</footer>
+
+<div class="ov" id="ovRes" role="dialog" aria-modal="true" aria-labelledby="resT"><div class="sh">
+ <h3 id="resT">Resumo e saldo</h3>
+ <div class="big" id="big"></div>
+ <h4>Orçamento total</h4>
+ <div class="fld"><input id="orc" type="text" inputmode="decimal" placeholder="Ex.: 4.000,00" aria-label="Orçamento"><button class="btn" id="orcOk">Salvar</button></div>
+ <h4>Por supermercado <small style="color:var(--mute);font-weight:400">(gasto onde comprou / previsto)</small></h4>
+ <div id="porLoja"></div>
+ <h4>Quem pagou o quê</h4>
+ <div id="porPessoa"></div>
+ <button class="btn g" id="trocaNome" style="width:100%;margin-top:14px">Trocar meu nome</button>
+ <p class="note">Tudo aqui é compartilhado: o que cada pessoa marca aparece na hora para as outras, sem precisar de login. Previsto usa os preços pesquisados; itens marcados como “estimado” não tinham preço nos sites.</p>
+ <button class="btn g" style="width:100%;margin-top:14px" data-close>Fechar</button>
+</div></div>
+
+<div class="ov" id="ovFil" role="dialog" aria-modal="true" aria-labelledby="filT"><div class="sh">
+ <h3 id="filT">Supermercado</h3>
+ <p class="meta" style="margin:0">Escolha um ou mais.</p>
+ <div class="opts" id="opts"></div>
+ <div class="two"><button class="btn g" id="filLimpa">Limpar</button><button class="btn" data-close>Pronto</button></div>
+</div></div>
+
+<div class="ov" id="ovNome" role="dialog" aria-modal="true" aria-labelledby="nomeT"><div class="sh">
+ <h3 id="nomeT">Qual é o seu nome?</h3>
+ <p class="meta" style="margin:0">Aparece nos itens que você marcar, para o grupo saber quem pegou.</p>
+ <form class="fm" id="fNome"><label>Nome<input id="nNome" maxlength="30" autocomplete="given-name" required></label><button class="btn">Entrar na lista</button></form>
+</div></div>
+
+<div class="ov" id="ovAdd" role="dialog" aria-modal="true" aria-labelledby="addT"><div class="sh">
+ <h3 id="addT">Item extra</h3>
+ <form class="fm" id="fAdd">
+  <label>Produto<input id="aN" required maxlength="80" autocomplete="off"></label>
+  <label>Onde comprou<select id="aS"></select></label>
+  <label id="aOBox" hidden>Nome do lugar<input id="aO" maxlength="40" autocomplete="off" placeholder="Ex.: Mart Minas, feira, padaria do bairro"></label>
+  <label>Valor (R$) <small>— opcional</small><input id="aV" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+  <label class="opt" style="border:0;min-height:44px"><input type="checkbox" id="aOk"><span>Já peguei este item</span></label>
+  <button class="btn">Adicionar à lista</button>
+  <button type="button" class="btn g" data-close>Cancelar</button>
+ </form>
+</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* ===== COLE AQUI A CONFIGURAÇÃO DO SEU FIREBASE ===== */
+const FIREBASE_CONFIG = {
+  databaseURL: "https://tcho-burguer1-70541-default-rtdb.firebaseio.com",
+  projectId: "tcho-burguer1-70541"
+};
+/* ==================================================== */
+</script>
+<script id="dados" type="application/json">[{"id": "i000", "c": "Carnes – churrasco", "n": "Picanha fatiada (bovina)", "q": "5 kg", "s": "Apoio Entrega", "u": "R$ 55,99/kg", "p": 279.95, "e": 0, "d": "Churrasco (23 e 27)"}, {"id": "i001", "c": "Carnes – churrasco", "n": "Contrafilé resfriado", "q": "2,5 kg", "s": "Apoio Entrega", "u": "R$ 54,99/kg", "p": 137.48, "e": 0, "d": "Churrasco (23 e 27)"}, {"id": "i002", "c": "Carnes – churrasco", "n": "Panceta (barriga suína temp.) Saudali", "q": "2 kg", "s": "Atacadão", "u": "R$ 16,90/kg", "p": 33.8, "e": 0, "d": "Churrasco (23 e 27)"}, {"id": "i003", "c": "Carnes – churrasco", "n": "Costelinha suína resfriada", "q": "2 kg", "s": "Economart", "u": "R$ 17,98/kg", "p": 35.96, "e": 0, "d": "Churrasco (23 e 27)"}, {"id": "i004", "c": "Carnes – churrasco", "n": "Linguiça suína Seara p/ churrasco", "q": "3 kg", "s": "Economart", "u": "R$ 13,98/kg", "p": 41.94, "e": 0, "d": "Churrasco (23 e 27)"}, {"id": "i005", "c": "Carnes – churrasco", "n": "Coração de frango Seara 1 kg", "q": "2 un.", "s": "Atacadão", "u": "R$ 42,98/un.", "p": 85.96, "e": 0, "d": "Churrasco (23 e 27)"}, {"id": "i006", "c": "Carnes – churrasco", "n": "Coxinha da asa resfriada", "q": "1,5 kg", "s": "Supermercados BH", "u": "R$ 11,98/kg", "p": 17.97, "e": 0, "d": "Churrasco (23 e 27)"}, {"id": "i007", "c": "Outras carnes", "n": "Carne moída Friboi 500 g", "q": "6 un.", "s": "Economart", "u": "R$ 14,98/un.", "p": 89.88, "e": 0, "d": "Molho bolonhesa (24) • Pastel aberto (25)"}, {"id": "i008", "c": "Outras carnes", "n": "Peito de frango congelado (com osso)", "q": "2,5 kg", "s": "Economart", "u": "R$ 9,98/kg", "p": 24.95, "e": 0, "d": "Salpicão da ceia (24) • Pastel aberto (25)"}, {"id": "i009", "c": "Outras carnes", "n": "Chester Perdigão", "q": "~3,5 kg", "s": "Atacadão", "u": "R$ 26,98/kg", "p": 94.43, "e": 0, "d": "Chester da ceia (24)"}, {"id": "i010", "c": "Outras carnes", "n": "Pernil traseiro suíno resfriado", "q": "5 kg", "s": "Economart", "u": "R$ 13,98/kg", "p": 69.9, "e": 0, "d": "Pernil com abacaxi – ceia (24)"}, {"id": "i011", "c": "Outras carnes", "n": "Carne seca (jerked beef Friboi 500 g)", "q": "2 un.", "s": "Atacadão", "u": "R$ 27,90/un.", "p": 55.8, "e": 0, "d": "Feijoada (26)"}, {"id": "i012", "c": "Outras carnes", "n": "Costela suína Rezende (feijoada)", "q": "~1,2 kg", "s": "Atacadão", "u": "R$ 18,90/kg", "p": 22.68, "e": 0, "d": "Feijoada (26)"}, {"id": "i013", "c": "Outras carnes", "n": "Calabresa Adell fina", "q": "1 kg", "s": "Economart", "u": "R$ 12,98/kg", "p": 12.98, "e": 0, "d": "Feijoada (26)"}, {"id": "i014", "c": "Outras carnes", "n": "Paio Tropeira 400 g", "q": "1 un.", "s": "Delly's", "u": "R$ 16,89/un.", "p": 16.89, "e": 0, "d": "Feijoada (26)"}, {"id": "i015", "c": "Outras carnes", "n": "Lombo suíno Aurora", "q": "~1,2 kg", "s": "Atacadão", "u": "R$ 21,98/kg", "p": 26.38, "e": 0, "d": "Feijoada (26)"}, {"id": "i016", "c": "Outras carnes", "n": "Bacon Rezende/Seara (manta)", "q": "1 kg", "s": "Economart", "u": "R$ 22,98/kg", "p": 22.98, "e": 0, "d": "Farofa da ceia (24) • Feijoada (26)"}, {"id": "i017", "c": "Outras carnes", "n": "Camarão descascado Seara 400 g", "q": "5 un.", "s": "Atacadão", "u": "R$ 42,90/un.", "p": 214.5, "e": 0, "d": "Arroz tipo Coco Bambu (25)"}, {"id": "i018", "c": "Outras carnes", "n": "Filé de salmão Pesquali (congelado)", "q": "~1,5 kg", "s": "Delly's", "u": "R$ 69,99/kg", "p": 104.99, "e": 0, "d": "Poke – noite havaiana (26)"}, {"id": "i019", "c": "Outras carnes", "n": "Filé de tilápia Aurora 800 g", "q": "3 un.", "s": "Atacadão", "u": "R$ 29,90/un.", "p": 89.7, "e": 0, "d": "Peixe assado – noite havaiana (26)"}, {"id": "i020", "c": "Frios e laticínios", "n": "Presunto cozido Cogran (peça)", "q": "3,3 kg", "s": "Delly's", "u": "R$ 13,19/kg", "p": 43.53, "e": 0, "d": "Café da manhã • Pastel aberto (25) • Patês da ceia"}, {"id": "i021", "c": "Frios e laticínios", "n": "Mussarela Boa Vista (peça)", "q": "~3,8 kg", "s": "Economart", "u": "R$ 29,98/kg", "p": 113.92, "e": 0, "d": "Café da manhã • Pastel aberto (25)"}, {"id": "i022", "c": "Frios e laticínios", "n": "Requeijão Catupiry 1,5 kg", "q": "1 un.", "s": "Delly's", "u": "R$ 54,98/un.", "p": 54.98, "e": 0, "d": "Arroz Coco Bambu (25) • Pastel aberto (25) • Patês"}, {"id": "i023", "c": "Frios e laticínios", "n": "Cream cheese Porto Alegre 1 kg", "q": "1 un.", "s": "Delly's", "u": "R$ 29,99/un.", "p": 29.99, "e": 0, "d": "Patês da ceia • Poke (26)"}, {"id": "i024", "c": "Frios e laticínios", "n": "Parmesão ralado Itambé/Président 180 g", "q": "2 un.", "s": "Supermercados BH", "u": "R$ 15,98/un.", "p": 31.96, "e": 0, "d": "Molho branco (24) • Arroz Coco Bambu (25)"}, {"id": "i025", "c": "Frios e laticínios", "n": "Manteiga Cristaulat 500 g", "q": "2 un.", "s": "Delly's", "u": "R$ 17,99/un.", "p": 35.98, "e": 0, "d": "Café da manhã • Molho branco • Chester • Farofa"}, {"id": "i026", "c": "Frios e laticínios", "n": "Creme culinário Chef&Co 1 kg", "q": "2 un.", "s": "Delly's", "u": "R$ 8,99/un.", "p": 17.98, "e": 0, "d": "Molho branco • Salpicão • Strogonoff de nozes • Torta de panetone • Arroz Coco Bambu"}, {"id": "i027", "c": "Frios e laticínios", "n": "Leite condensado Itambé 395 g", "q": "6 un.", "s": "Economart", "u": "R$ 5,99/un.", "p": 35.94, "e": 0, "d": "Pudim • Strogonoff de nozes • Torta de panetone"}, {"id": "i028", "c": "Frios e laticínios", "n": "Leite integral UHT Italac 1 L", "q": "16 un.", "s": "Apoio Entrega", "u": "R$ 4,69/un.", "p": 75.04, "e": 0, "d": "Café da manhã • Molho branco • Pudim • Torta de panetone • Bolos"}, {"id": "i029", "c": "Frios e laticínios", "n": "Iogurte de frutas 540 g", "q": "11 un.", "s": "Apoio Entrega", "u": "R$ 5,39/un.", "p": 59.29, "e": 0, "d": "Café da manhã"}, {"id": "i030", "c": "Frios e laticínios", "n": "Ovos", "q": "90 un.", "s": "Mercado", "u": "~R$ 20,00/bdj", "p": 60.0, "e": 1, "d": "Café da manhã • Bolos • Pudim • Torta de panetone"}, {"id": "i031", "c": "Hortifruti", "n": "Tomate", "q": "4 kg", "s": "Sacolão", "u": "~R$ 8,00/kg", "p": 32, "e": 1, "d": "Vinagrete (churrasco) • Salada • Pastel • Peixe assado"}, {"id": "i032", "c": "Hortifruti", "n": "Cebola", "q": "3 kg", "s": "Sacolão", "u": "~R$ 6,00/kg", "p": 18, "e": 1, "d": "Vinagrete • Bolonhesa • Pernil • Farofa • Coco Bambu • Feijoada • Peixe"}, {"id": "i033", "c": "Hortifruti", "n": "Alho", "q": "500 g", "s": "Apoio Entrega", "u": "R$ 32,90/kg", "p": 16.45, "e": 0, "d": "Bolonhesa • Chester • Pernil • Arroz • Coco Bambu • Feijoada • Peixe"}, {"id": "i034", "c": "Hortifruti", "n": "Pimentão", "q": "6 un.", "s": "Sacolão", "u": "~R$ 2,00/un.", "p": 12, "e": 1, "d": "Vinagrete (churrasco) • Peixe assado"}, {"id": "i035", "c": "Hortifruti", "n": "Batata", "q": "2 kg", "s": "Sacolão", "u": "~R$ 6,00/kg", "p": 12, "e": 1, "d": "Peixe assado (26)"}, {"id": "i036", "c": "Hortifruti", "n": "Cenoura", "q": "1 kg", "s": "Sacolão", "u": "~R$ 6,00/kg", "p": 6, "e": 1, "d": "Salpicão (24) • Poke (26)"}, {"id": "i037", "c": "Hortifruti", "n": "Pepino", "q": "6 un.", "s": "Sacolão", "u": "~R$ 2,00/un.", "p": 12, "e": 1, "d": "Salada (24) • Poke (26)"}, {"id": "i038", "c": "Hortifruti", "n": "Alface", "q": "3 pés", "s": "Sacolão", "u": "~R$ 4,00/pé", "p": 12, "e": 1, "d": "Salada da ceia (24)"}, {"id": "i039", "c": "Hortifruti", "n": "Couve", "q": "4 maços", "s": "Sacolão", "u": "~R$ 4,00/maço", "p": 16, "e": 1, "d": "Feijoada (26)"}, {"id": "i040", "c": "Hortifruti", "n": "Cheiro-verde / salsinha", "q": "3 maços", "s": "Sacolão", "u": "~R$ 3,00/maço", "p": 9, "e": 1, "d": "Salpicão • Arroz Coco Bambu"}, {"id": "i041", "c": "Hortifruti", "n": "Cebolinha", "q": "2 maços", "s": "Sacolão", "u": "~R$ 3,00/maço", "p": 6, "e": 1, "d": "Poke (26)"}, {"id": "i042", "c": "Hortifruti", "n": "Coentro", "q": "1 maço", "s": "Sacolão", "u": "~R$ 3,00/maço", "p": 3, "e": 1, "d": "Peixe assado (26)"}, {"id": "i043", "c": "Hortifruti", "n": "Limão", "q": "2 kg", "s": "Sacolão", "u": "~R$ 6,00/kg", "p": 12, "e": 1, "d": "Chester • Pernil • Peixe assado"}, {"id": "i044", "c": "Hortifruti", "n": "Laranja", "q": "2 dúzias", "s": "Sacolão", "u": "~R$ 7,50/dz", "p": 15, "e": 1, "d": "Feijoada (26)"}, {"id": "i045", "c": "Hortifruti", "n": "Abacaxi", "q": "3 un.", "s": "Sacolão", "u": "~R$ 8,00/un.", "p": 24, "e": 1, "d": "Pernil com abacaxi (24)"}, {"id": "i046", "c": "Hortifruti", "n": "Manga", "q": "3 un.", "s": "Sacolão", "u": "~R$ 5,00/un.", "p": 15, "e": 1, "d": "Poke (26)"}, {"id": "i047", "c": "Hortifruti", "n": "Abacate (~700 g cada)", "q": "3 un.", "s": "Apoio Entrega", "u": "R$ 5,99/kg", "p": 12.58, "e": 0, "d": "Poke (26)"}, {"id": "i048", "c": "Hortifruti", "n": "Banana prata", "q": "~3,6 kg", "s": "Apoio Entrega", "u": "R$ 4,99/kg", "p": 17.96, "e": 0, "d": "Café da manhã • Pastel doce (25)"}, {"id": "i049", "c": "Hortifruti", "n": "Mamão", "q": "4 un.", "s": "Sacolão", "u": "~R$ 7,00/un.", "p": 28, "e": 1, "d": "Café da manhã"}, {"id": "i050", "c": "Hortifruti", "n": "Melão amarelo (~1,2 kg cada)", "q": "2 un.", "s": "Apoio Entrega", "u": "R$ 7,99/kg", "p": 19.18, "e": 0, "d": "Café da manhã"}, {"id": "i051", "c": "Hortifruti", "n": "Uva", "q": "2 kg", "s": "Sacolão", "u": "~R$ 15,00/kg", "p": 30, "e": 1, "d": "Café da manhã"}, {"id": "i052", "c": "Mercearia", "n": "Arroz Mangiare 5 kg", "q": "2 un.", "s": "Apoio Entrega", "u": "R$ 18,99/un.", "p": 37.98, "e": 0, "d": "Churrascos • Ceia • Arroz Coco Bambu • Feijoada"}, {"id": "i053", "c": "Mercearia", "n": "Arroz oriental Nipport 1 kg", "q": "2 un.", "s": "Delly's", "u": "R$ 11,99/un.", "p": 23.98, "e": 0, "d": "Poke (26)"}, {"id": "i054", "c": "Mercearia", "n": "Macarrão espaguete Vilma 500 g", "q": "4 un.", "s": "Delly's", "u": "R$ 3,65/un.", "p": 14.6, "e": 0, "d": "Massa com dois molhos (24)"}, {"id": "i055", "c": "Mercearia", "n": "Feijão preto Pachá 1 kg", "q": "2 un.", "s": "Apoio Entrega", "u": "R$ 8,99/un.", "p": 17.98, "e": 0, "d": "Feijoada (26)"}, {"id": "i056", "c": "Mercearia", "n": "Farinha de trigo Farina 1 kg", "q": "2 un.", "s": "Apoio Entrega", "u": "R$ 3,69/un.", "p": 7.38, "e": 0, "d": "Bolos • Molho branco"}, {"id": "i057", "c": "Mercearia", "n": "Farinha de mandioca Fritz & Frida 500 g", "q": "4 un.", "s": "Delly's", "u": "R$ 4,05/un.", "p": 16.2, "e": 0, "d": "Farofa da ceia (24) • Feijoada (26)"}, {"id": "i058", "c": "Mercearia", "n": "Farofa pronta Anchieta 250 g", "q": "8 un.", "s": "Supermercados BH", "u": "R$ 2,75/un.", "p": 22.0, "e": 0, "d": "Churrasco (23 e 27)"}, {"id": "i059", "c": "Mercearia", "n": "Açúcar cristal Vivaçúcar 5 kg", "q": "1 un.", "s": "Apoio Entrega", "u": "R$ 16,99/un.", "p": 16.99, "e": 0, "d": "Café da manhã • Bolos • Pudim"}, {"id": "i060", "c": "Mercearia", "n": "Café em pó Pilão 500 g", "q": "2 un.", "s": "Economart", "u": "R$ 22,98/un.", "p": 45.96, "e": 0, "d": "Café da manhã"}, {"id": "i061", "c": "Mercearia", "n": "Filtro de café Fritz & Frida (30 un.)", "q": "1 cx", "s": "Delly's", "u": "R$ 6,69/cx", "p": 6.69, "e": 0, "d": "Café da manhã"}, {"id": "i062", "c": "Mercearia", "n": "Toddy 370 g", "q": "2 un.", "s": "Economart", "u": "R$ 7,98/un.", "p": 15.96, "e": 0, "d": "Café da manhã"}, {"id": "i063", "c": "Mercearia", "n": "Sucrilhos", "q": "1 kg", "s": "Mercado", "u": "~R$ 40,00/kg", "p": 40.0, "e": 1, "d": "Café da manhã"}, {"id": "i064", "c": "Mercearia", "n": "Óleo de soja", "q": "6 L", "s": "Mercado", "u": "~R$ 8,30/L", "p": 50.0, "e": 1, "d": "Bolos • Fritura do pastel • Arroz"}, {"id": "i065", "c": "Mercearia", "n": "Azeite", "q": "1 L", "s": "Mercado", "u": "~R$ 50,00/L", "p": 50.0, "e": 1, "d": "Vinagrete • Salada • Bolonhesa • Coco Bambu • Peixe"}, {"id": "i066", "c": "Mercearia", "n": "Vinagre Fritz & Frida 750 ml", "q": "1 un.", "s": "Delly's", "u": "R$ 4,42/un.", "p": 4.42, "e": 0, "d": "Vinagrete • Salada"}, {"id": "i067", "c": "Mercearia", "n": "Molho de tomate Quero 1,02 kg", "q": "2 un.", "s": "Delly's", "u": "R$ 6,99/un.", "p": 13.98, "e": 0, "d": "Bolonhesa (24) • Arroz Coco Bambu (25)"}, {"id": "i068", "c": "Mercearia", "n": "Maionese Hellmann's 1 kg", "q": "1 un.", "s": "Delly's", "u": "R$ 13,49/un.", "p": 13.49, "e": 0, "d": "Salpicão da ceia (24)"}, {"id": "i069", "c": "Mercearia", "n": "Milho verde Quero 1,7 kg", "q": "1 un.", "s": "Delly's", "u": "R$ 17,99/un.", "p": 17.99, "e": 0, "d": "Salpicão (24) • Pastel aberto (25)"}, {"id": "i070", "c": "Mercearia", "n": "Ervilha Minas Mais 170 g", "q": "1 un.", "s": "Supermercados BH", "u": "R$ 2,48/un.", "p": 2.48, "e": 0, "d": "Salpicão da ceia (24)"}, {"id": "i071", "c": "Mercearia", "n": "Atum (lata)", "q": "2 un.", "s": "Mercado", "u": "~R$ 8,00/un.", "p": 16.0, "e": 1, "d": "Patês da ceia (24)"}, {"id": "i072", "c": "Mercearia", "n": "Batata palha Vidal 800 g", "q": "1 un.", "s": "Economart", "u": "R$ 16,98/un.", "p": 16.98, "e": 0, "d": "Salpicão da ceia (24)"}, {"id": "i073", "c": "Mercearia", "n": "Shoyu Cereja 1 L", "q": "1 un.", "s": "Delly's", "u": "R$ 13,19/un.", "p": 13.19, "e": 0, "d": "Poke (26)"}, {"id": "i074", "c": "Mercearia", "n": "Vinagre de arroz", "q": "1 un.", "s": "Mercado", "u": "~R$ 12,00/un.", "p": 12.0, "e": 1, "d": "Poke (26)"}, {"id": "i075", "c": "Mercearia", "n": "Óleo de gergelim (pequeno)", "q": "1 un.", "s": "Mercado", "u": "~R$ 18,00/un.", "p": 18.0, "e": 1, "d": "Poke (26)"}, {"id": "i076", "c": "Mercearia", "n": "Gergelim", "q": "200 g", "s": "Mercado", "u": "~R$ 10,00", "p": 10.0, "e": 1, "d": "Poke (26)"}, {"id": "i077", "c": "Mercearia", "n": "Amido de milho Fritz & Frida 500 g", "q": "1 un.", "s": "Delly's", "u": "R$ 6,49/un.", "p": 6.49, "e": 0, "d": "Torta de panetone (24)"}, {"id": "i078", "c": "Mercearia", "n": "Fermento Fritz & Frida 200 g", "q": "1 un.", "s": "Delly's", "u": "R$ 7,35/un.", "p": 7.35, "e": 0, "d": "Bolos do café da manhã"}, {"id": "i079", "c": "Mercearia", "n": "Mix de castanhas", "q": "500 g", "s": "Mercado", "u": "~R$ 100,00/kg", "p": 50.0, "e": 1, "d": "Castanhas da ceia (24)"}, {"id": "i080", "c": "Mercearia", "n": "Nozes com casca", "q": "1 kg", "s": "Supermercados BH", "u": "R$ 37,90/kg", "p": 37.9, "e": 0, "d": "Castanhas da ceia • Strogonoff de nozes"}, {"id": "i081", "c": "Mercearia", "n": "Chocolate em gotas Harald 1 kg", "q": "1 un.", "s": "Delly's", "u": "R$ 21,89/un.", "p": 21.89, "e": 0, "d": "Torta de panetone • Pastel doce"}, {"id": "i082", "c": "Mercearia", "n": "Chocolate branco", "q": "200 g", "s": "Mercado", "u": "~R$ 15,00", "p": 15.0, "e": 1, "d": "Strogonoff de nozes (24)"}, {"id": "i083", "c": "Mercearia", "n": "Doce de leite Fritz & Frida 350 g", "q": "1 un.", "s": "Delly's", "u": "R$ 9,89/un.", "p": 9.89, "e": 0, "d": "Pastel doce (25)"}, {"id": "i084", "c": "Mercearia", "n": "Temperos (sal, sal grosso, pimenta, louro, orégano, noz-moscada, canela, ervas)", "q": "1 kit", "s": "Mercado", "u": "~R$ 44,00", "p": 44.0, "e": 1, "d": "Todos os pratos"}, {"id": "i085", "c": "Padaria e congelados", "n": "Pão francês congelado 2 kg (assar no sítio)", "q": "3 un.", "s": "Apoio Entrega", "u": "R$ 10,99/kg", "p": 65.94, "e": 0, "d": "Café da manhã"}, {"id": "i086", "c": "Padaria e congelados", "n": "Pão de queijo Hora do Forno 800 g", "q": "3 un.", "s": "Economart", "u": "R$ 6,98/un.", "p": 20.94, "e": 0, "d": "Café da manhã"}, {"id": "i087", "c": "Padaria e congelados", "n": "Pão de alho Pãozão 300 g", "q": "6 un.", "s": "Delly's", "u": "R$ 10,29/un.", "p": 61.74, "e": 0, "d": "Churrasco (23 e 27)"}, {"id": "i088", "c": "Padaria e congelados", "n": "Massa de pastel em rolo Vila Itália 2 kg", "q": "2 un.", "s": "Delly's", "u": "R$ 29,89/un.", "p": 59.78, "e": 0, "d": "Pastel aberto (25)"}, {"id": "i089", "c": "Padaria e congelados", "n": "Torrada Adria 142 g", "q": "3 un.", "s": "Apoio Entrega", "u": "R$ 5,99/un.", "p": 17.97, "e": 0, "d": "Patês da ceia (24)"}, {"id": "i090", "c": "Padaria e congelados", "n": "Panetone Fornería Itália 500 g", "q": "1 un.", "s": "Economart", "u": "R$ 7,98/un.", "p": 7.98, "e": 0, "d": "Torta de panetone (24)"}, {"id": "i091", "c": "Padaria e congelados", "n": "Bolos (se não fizer em casa)", "q": "4 un.", "s": "Padaria", "u": "~R$ 30,00/un.", "p": 120.0, "e": 1, "d": "Café da manhã"}, {"id": "i092", "c": "Bebidas", "n": "Refrigerante Guaraná Antarctica/Pepsi 3 L", "q": "18 un.", "s": "Supermercados BH", "u": "R$ 10,48/un.", "p": 188.64, "e": 0, "d": "Almoço, lanche e jantar"}, {"id": "i093", "c": "Bebidas", "n": "Suco concentrado Maguary 500 ml", "q": "14 un.", "s": "Delly's", "u": "R$ 7,15/un.", "p": 100.1, "e": 0, "d": "Refeições e café da manhã"}, {"id": "i094", "c": "Bebidas", "n": "Água (galão 20 L)", "q": "6 un.", "s": "Depósito de bebidas", "u": "~R$ 15,00/un.", "p": 90.0, "e": 1, "d": "Todos os dias"}, {"id": "i095", "c": "Bebidas", "n": "Gelo (saco 5 kg)", "q": "10 un.", "s": "Depósito de bebidas", "u": "~R$ 15,00/un.", "p": 150.0, "e": 1, "d": "Bebidas e churrasco"}, {"id": "i096", "c": "Outros", "n": "Carvão", "q": "20 kg", "s": "Mercado", "u": "~R$ 5,00/kg", "p": 100.0, "e": 1, "d": "Churrasco (23 e 27)"}, {"id": "i097", "c": "Outros", "n": "Álcool", "q": "1 L", "s": "Mercado", "u": "~R$ 10,00", "p": 10.0, "e": 1, "d": "Churrasco (23 e 27)"}, {"id": "i098", "c": "Outros", "n": "Papel-alumínio (rolo)", "q": "2 un.", "s": "Economart", "u": "R$ 2,99/un.", "p": 5.98, "e": 0, "d": "Chester • Pernil • Peixe assado"}, {"id": "i099", "c": "Outros", "n": "Espeto de bambu (50 un.)", "q": "1 pct", "s": "Delly's", "u": "R$ 3,99/pct", "p": 3.99, "e": 0, "d": "Coração no churrasco"}]</script>
+<script>
+{
+const ITENS=JSON.parse(document.getElementById('dados').textContent);
+const LOJAS=["Atacadão","Delly's","Economart","Apoio Entrega","Supermercados BH","Sacolão","Padaria","Mercado","Depósito de bebidas"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>'R$ '+(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=s=>{s=String(s||'').trim().replace(/[^\d,.-]/g,'');if(!s)return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return isFinite(n)?Math.round(n*100)/100:null};
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let st={},extras={},cfg={},db=null,usr=null,me=null;const names=new Proxy({},{get:(t,k)=>typeof k==='string'?k:undefined,has:()=>true});
+try{me=localStorage.getItem('meuNome')||null}catch(e){}
+let F={q:'',lojas:[],secs:[],pend:false};
+try{const o=JSON.parse(localStorage.getItem('filtros')||'{}');F.q=o.q||'';F.pend=!!o.pend;F.lojas=Array.isArray(o.lojas)?o.lojas:(o.loja?[o.loja]:[]);F.secs=Array.isArray(o.secs)?o.secs:(o.sec?[o.sec]:[])}catch(e){}
+const saveF=()=>{try{localStorage.setItem('filtros',JSON.stringify(F))}catch(e){}};
+
+// header filters
+const lojasUsadas=LOJAS.filter(l=>ITENS.some(i=>i.s===l));
+const secs=()=>[...new Set(all().map(i=>i.c))];
+$('aS').innerHTML=lojasUsadas.map(l=>`<option>${esc(l)}</option>`).join('')+'<option value="__outro">Outro lugar…</option>';
+$('aS').addEventListener('change',()=>{const o=$('aS').value==='__outro';$('aOBox').hidden=!o;if(o)$('aO').focus()});
+const lbl=(arr,base,pl)=>arr.length===0?base:arr.length===1?arr[0]:arr.length+' '+pl;
+const syncF=()=>{$('q').value=F.q;$('pend').setAttribute('aria-pressed',F.pend);
+ $('bLoja').firstChild.textContent=lbl(F.lojas,'Supermercado','mercados');$('bLoja').classList.toggle('on',F.lojas.length>0);
+ $('bSec').firstChild.textContent=lbl(F.secs,'Seção','seções');$('bSec').classList.toggle('on',F.secs.length>0)};
+let filKey='lojas';
+function openFil(k){filKey=k;$('filT').textContent=k==='lojas'?'Supermercado':'Seção';
+ const list=k==='lojas'?lojasUsadas.concat(Object.values(extras).map(x=>x.s).filter(s=>!lojasUsadas.includes(s))).filter((v,i,a)=>a.indexOf(v)===i):secs();
+ const cnt=v=>all().filter(i=>(k==='lojas'?i.s:i.c)===v).length;
+ $('opts').innerHTML=list.map((v,i)=>`<label class="opt"><input type="checkbox" value="${esc(v)}" id="o${i}" ${F[k].includes(v)?'checked':''}><span>${esc(v)}</span><small>${cnt(v)}</small></label>`).join('');
+ open('ovFil')}
+$('bLoja').addEventListener('click',()=>openFil('lojas'));
+$('bSec').addEventListener('click',()=>openFil('secs'));
+$('opts').addEventListener('change',()=>{F[filKey]=[...$('opts').querySelectorAll('input:checked')].map(x=>x.value);saveF();syncF();render()});
+$('filLimpa').addEventListener('click',()=>{F[filKey]=[];$('opts').querySelectorAll('input').forEach(x=>x.checked=false);saveF();syncF();render()});
+syncF();
+$('q').addEventListener('input',e=>{F.q=e.target.value;saveF();render()});
+$('pend').addEventListener('click',()=>{F.pend=!F.pend;saveF();syncF();render()});
+
+
+const all=()=>[...ITENS,...Object.entries(extras).map(([id,x])=>({id,x:1,c:'Itens extras',n:x.n,q:'',s:x.s,u:'',p:0,e:0,d:''}))];
+const stOf=i=>i.x?{ok:!!extras[i.id]?.ok,valor:extras[i.id]?.valor??null,por:extras[i.id]?.por??null}:(st[i.id]||{});
+
+function ondeHTML(i,s){
+ const cur=s.onde||'',extra=cur&&!lojasUsadas.includes(cur)?[cur]:[];
+ const opts=[`<option value="">Mesmo do melhor preço (${esc(i.s)})</option>`,...lojasUsadas.concat(extra).map(l=>`<option value="${esc(l)}"${l===cur?' selected':''}>${esc(l)}</option>`),'<option value="__outro">Outro lugar…</option>'].join('');
+ return `<span class="f"><label for="w_${i.id}">Comprou em</label><select class="onde${cur&&cur!==i.s?' dif':''}" id="w_${i.id}" aria-label="Onde comprou: ${esc(i.n)}">${opts}</select></span>
+ <span class="f outroBox" id="ob_${i.id}" hidden><label for="o_${i.id}">Qual?</label><input class="outro" id="o_${i.id}" maxlength="40" autocomplete="off" placeholder="Nome do mercado" enterkeyhint="done"></span>`;
+}
+function card(i){
+ const s=stOf(i),ok=!!s.ok;
+ const who=ok&&s.por?`<span class="who">✓ ${esc(names[s.por]||'Alguém')}</span>`:'';
+ return `<div class="it${ok?' ok':''}" data-id="${i.id}">
+  <button class="ck" aria-label="${ok?'Desmarcar':'Marcar como pego'}: ${esc(i.n)}" aria-pressed="${ok}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  <div><div class="nm">${esc(i.n)}</div>
+  <div class="meta">${i.q?`<b>${esc(i.q)}</b>`:''}${i.p?` · previsto ${brl(i.p)}`:''}${i.e?'<span class="est">estimado</span>':''}<br>${i.x?'':'Melhor preço: '}<span class="loja">${esc(i.s)}</span>${i.u?` · ${esc(i.u)}`:''}</div>
+  ${i.d?`<div class="dish">${esc(i.d)}</div>`:''}</div>
+  <div class="pay"><span class="f"><label for="v_${i.id}">Pago</label><input class="val" id="v_${i.id}" inputmode="decimal" placeholder="${i.p?(+i.p).toFixed(2).replace('.',','):'0,00'}" value="${s.valor!=null?(+s.valor).toFixed(2).replace('.',','):''}" aria-label="Valor pago: ${esc(i.n)}"></span>${i.x?'':ondeHTML(i,s)}${who}${i.x?'<button class="del">remover</button>':''}</div>
+ </div>`;
+}
+function render(){
+ const q=norm(F.q.trim());
+ const L=all().filter(i=>(!F.lojas.length||F.lojas.includes(i.s)||F.lojas.includes(stOf(i).onde))&&(!F.secs.length||F.secs.includes(i.c))&&(!F.pend||!stOf(i).ok)&&(!q||norm(i.n+' '+i.d+' '+i.s).includes(q)));
+ const groups={};L.forEach(i=>(groups[i.c]??=[]).push(i));
+ const openBox=[...document.querySelectorAll('.outroBox:not([hidden])')].map(b=>b.id);
+ const active=document.activeElement?.closest?.('#lista')&&/INPUT|SELECT/.test(document.activeElement.tagName)?document.activeElement.id:null,typed=active?document.activeElement.value:null;
+ $('lista').innerHTML=Object.entries(groups).map(([c,arr])=>`<h2>${esc(c)}<small>${arr.filter(i=>stOf(i).ok).length}/${arr.length}</small></h2>`+arr.map(card).join('')).join('');
+ $('vazio').style.display=L.length?'none':'block';
+ openBox.forEach(b=>{if($(b)){$(b).hidden=false;const s=$(b.replace('ob_','w_'));if(s)s.value='__outro'}});
+ if(active&&$(active)){const el=$(active);if(el.tagName==='INPUT')el.value=typed;el.focus();if(el.tagName==='INPUT')try{el.setSelectionRange(typed.length,typed.length)}catch(e){}}
+ totals();
+}
+function calc(){
+ const A=all();let gasto=0,prev=0,feito=0;const pl={},pp={};
+ A.forEach(i=>{const s=stOf(i);prev+=i.p||0;const r=(pl[i.s]??={g:0,p:0,n:0,t:0});r.p+=i.p||0;r.t++;
+  if(s.ok){feito++;const ra=(pl[s.onde||i.s]??={g:0,p:0,n:0,t:0});ra.n++;const v=s.valor!=null?+s.valor:(i.p||0);gasto+=v;ra.g+=v;const k=s.por||'?';pp[k]=(pp[k]||0)+v}});
+ return {gasto,prev,feito,total:A.length,pl,pp};
+}
+function totals(){
+ const c=calc();
+ $('prog').textContent=`${c.feito} de ${c.total} itens`;$('pbar').style.width=(c.total?c.feito/c.total*100:0)+'%';
+ $('fGasto').textContent=brl(c.gasto);$('fPrev').textContent=brl(c.prev);
+ const orc=+cfg.orcamento||0;
+ if(orc){$('fSdL').firstChild.textContent='Saldo';$('fSaldo').textContent=brl(orc-c.gasto)}
+ else{$('fSdL').firstChild.textContent='Falta comprar';$('fSaldo').textContent=brl(Math.max(c.prev-calcPrevFeito(),0))}
+ if($('ovRes').classList.contains('on'))resumo();
+}
+function calcPrevFeito(){return all().reduce((a,i)=>a+(stOf(i).ok?(i.p||0):0),0)}
+function resumo(){
+ const c=calc(),orc=+cfg.orcamento||0,saldo=orc-c.gasto;
+ $('big').innerHTML=`<div><span>Gasto até agora</span><b>${brl(c.gasto)}</b></div><div><span>Previsto (lista toda)</span><b>${brl(c.prev)}</b></div>
+ <div class="${orc?(saldo<0?'neg':'pos'):''}"><span>${orc?'Saldo do orçamento':'Orçamento'}</span><b>${orc?brl(saldo):'não definido'}</b></div>
+ <div class="${c.gasto>calcPrevFeito()?'neg':'pos'}"><span>Gasto vs. previsto dos pegos</span><b>${c.gasto-calcPrevFeito()>=0?'+':''}${brl(c.gasto-calcPrevFeito())}</b></div>`;
+ $('porLoja').innerHTML=lojasUsadas.concat(Object.keys(c.pl).filter(l=>!lojasUsadas.includes(l))).filter(l=>c.pl[l]).map(l=>{const r=c.pl[l];return `<div class="ln"><span>${esc(l)} <span class="m">${r.t?r.n+'/'+r.t:r.n+' itens'}</span></span><span>${brl(r.g)}</span><span class="m">${brl(r.p)}</span></div>`}).join('');
+ const pe=Object.entries(c.pp);
+ $('porPessoa').innerHTML=pe.length?pe.sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="ln"><span>${esc(names[k]||(k==='?'?'Sem nome':'Alguém'))}</span><span></span><span>${brl(v)}</span></div>`).join(''):'<p class="meta">Ninguém marcou nada ainda.</p>';
+}
+const open=id=>{$(id).classList.add('on');if(id==='ovRes'){$('orc').value=cfg.orcamento?(+cfg.orcamento).toFixed(2).replace('.',','):'';resumo()}};
+const close=()=>document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));
+$('foot').addEventListener('click',()=>open('ovRes'));$('foot').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open('ovRes')}});
+$('addBtn').addEventListener('click',()=>{$('fAdd').reset();$('aOBox').hidden=true;if(F.lojas.length===1&&lojasUsadas.includes(F.lojas[0]))$('aS').value=F.lojas[0];open('ovAdd');setTimeout(()=>$('aN').focus(),50)});
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))close()}));
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+function needDb(){if(!db){$('st').textContent='Sem conexão com a lista compartilhada.';return false}if(!me){open('ovNome');return false}return true}
+async function save(id,data){
+ if(!needDb())return;
+ try{await db.doc('itens/'+id).set(data)}catch(e){$('st').textContent='Não consegui salvar ('+(e?.message||'erro')+').'}
+}
+$('lista').addEventListener('click',e=>{
+ const it=e.target.closest('.it');if(!it)return;const id=it.dataset.id;
+ if(e.target.closest('.del')){if(needDb())db.doc('extras/'+id).delete().catch(()=>{});return}
+ if(!e.target.closest('.ck'))return;
+ if(id.startsWith('x')){if(!needDb())return;const x=extras[id]||{},ok=!x.ok,v=num($('v_'+id).value);extras[id]={...x,ok,valor:ok?(v??x.valor??null):x.valor??null,por:ok?me:null};render();db.doc('extras/'+id).update({ok,valor:extras[id].valor,por:extras[id].por}).catch(err=>{$('st').textContent='Não consegui salvar: '+(err?.message||'sem permissão')});return}
+ const s=st[id]||{},item=ITENS.find(i=>i.id===id);
+ const v=num($('v_'+id).value);
+ let w=($('w_'+id)?.value||'').trim()||null;if(w==='__outro')w=($('o_'+id)?.value||'').trim()||null;
+ const nv=s.ok?{ok:false,valor:null,por:null,onde:s.onde??null,em:Date.now()}:{ok:true,valor:v!=null?v:item.p,por:me,onde:w,em:Date.now()};
+ st[id]=nv;render();save(id,nv);
+});
+$('lista').addEventListener('change',e=>{
+ if(e.target.classList.contains('onde')&&e.target.value==='__outro'){const id=e.target.closest('.it').dataset.id;$('ob_'+id).hidden=false;$('o_'+id).focus();return}
+ if(e.target.classList.contains('onde')||e.target.classList.contains('outro')){const id=e.target.closest('.it').dataset.id;if(e.target.classList.contains('outro'))$('ob_'+id).hidden=true;const s=st[id]||{},w=e.target.value.trim()||null;if((s.onde??null)===w)return;const nv={ok:!!s.ok,valor:s.valor??null,por:s.por??(s.ok?me:null),onde:w,em:Date.now()};st[id]=nv;render();save(id,nv);return}
+ if(!e.target.classList.contains('val'))return;
+ const id=e.target.closest('.it').dataset.id,v=num(e.target.value);
+ if(id.startsWith('x')){if(!needDb())return;const x=extras[id]||{};const upd={valor:v};if(v!=null&&!x.ok){upd.ok=true;upd.por=me}extras[id]={...x,...upd};render();db.doc('extras/'+id).update(upd).catch(()=>{});return}
+ const s=st[id]||{};
+ const nv={ok:v!=null?true:!!s.ok,valor:v,por:s.ok?(s.por||me):me,onde:s.onde??null,em:Date.now()};
+ if((s.valor??null)===v&&!!s.ok===nv.ok)return;
+ st[id]=nv;render();save(id,nv);
+});
+$('fAdd').addEventListener('submit',async e=>{
+ e.preventDefault();if(!needDb())return;
+ const n=$('aN').value.trim();if(!n)return;
+ let loja=$('aS').value;if(loja==='__outro'){loja=$('aO').value.trim()||'Outros';}
+ const id='x'+Date.now().toString(36);
+ const ok=$('aOk').checked;try{await db.doc('extras/'+id).set({n,s:loja,valor:num($('aV').value),ok,por:ok?me:null,em:Date.now()});close()}catch(err){$('st').textContent='Não consegui adicionar: '+(err?.message||'sem permissão')}
+});
+$('orcOk').addEventListener('click',async()=>{
+ if(!needDb())return;const v=num($('orc').value);
+ try{await db.doc('config/geral').set({orcamento:v||0});}catch(e){$('st').textContent='Não consegui salvar o orçamento.'}
+});
+
+render();
+
+async function nomes(ids){
+ ids=ids.filter(k=>k&&k!=='?'&&!(k in names));if(!ids.length||!usr)return;
+ try{const ps=await usr.profiles(ids);ids.forEach(k=>names[k]=ps?.[k]?.name||'');render()}catch(e){}
+}
+// ----- nome -----
+$('fNome').addEventListener('submit',ev=>{ev.preventDefault();const n=$('nNome').value.trim();if(!n)return;me=n;try{localStorage.setItem('meuNome',n)}catch(e){}close();render()});
+$('trocaNome').addEventListener('click',()=>{$('nNome').value=me||'';close();open('ovNome');setTimeout(()=>$('nNome').focus(),50)});
+// ----- Firebase -----
+(()=>{
+ if(!window.firebase||!FIREBASE_CONFIG.databaseURL||FIREBASE_CONFIG.databaseURL.includes('COLE')){$('st').textContent='Configuração do Firebase ainda não foi colada no arquivo.';return}
+ let rt;try{firebase.initializeApp(FIREBASE_CONFIG);rt=firebase.database()}catch(err){$('st').textContent='Erro ao iniciar o Firebase: '+err.message;return}
+ const ref=p=>rt.ref('lista/'+p);
+ db={doc:p=>({set:d=>ref(p).set(d),update:d=>ref(p).update(d),delete:()=>ref(p).remove(),onSnapshot:(cb,er)=>ref(p).on('value',s=>cb({exists:s.exists(),data:()=>s.val()||{}}),er)}),
+     collection:c=>({onSnapshot:(cb,er)=>ref(c).on('value',s=>{const v=s.val()||{};cb({docs:Object.entries(v).map(([id,d])=>({id,data:()=>d}))})},er)})};
+ const t=setTimeout(()=>{$('st').textContent='A lista está demorando para responder… (pode continuar marcando, salva quando o sinal voltar)'},10000);
+ db.collection('itens').onSnapshot(snap=>{clearTimeout(t);const n={};snap.docs.forEach(d=>n[d.id]=d.data());st=n;render()},err=>{clearTimeout(t);$('st').textContent='Erro ao carregar a lista: '+(err?.message||'')});
+ db.collection('extras').onSnapshot(snap=>{const n={};snap.docs.forEach(d=>n[d.id]=d.data());extras=n;render()},()=>{});
+ db.doc('config/geral').onSnapshot(snap=>{cfg=snap.exists?snap.data():{};totals()},()=>{});
+ rt.ref('.info/connected').on('value',s=>{$('st').textContent=s.val()?'Lista compartilhada · atualiza sozinha'+(me?' · você é '+me:''):'Sem internet agora · o que marcar será salvo quando voltar'});
+ if(!me)setTimeout(()=>{open('ovNome');$('nNome').focus()},300);
+})();
+}
+</script>
+</body>
+</html>
