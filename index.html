@@ -60,6 +60,13 @@ h2 small{color:var(--mute);font-weight:600;font-stretch:100%}
 .ck svg{width:24px;height:24px;stroke:#fff;stroke-width:3.5;fill:none;opacity:0}.it.ok .ck svg{opacity:1}
 .nm{font-weight:700;line-height:1.25}
 .top2{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.altp{grid-column:1/-1;margin:8px 0 2px;border-top:1px dashed var(--line);padding-top:8px}
+.altp h5{margin:0 0 6px;font-size:13px;color:var(--mute);font-weight:600}
+.aopt{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px;margin-bottom:6px;cursor:pointer}
+.aopt .rd{width:20px;height:20px;border-radius:50%;border:2px solid var(--mute)}
+.aopt.cur{border-color:var(--green);background:light-dark(#eef6f0,#16241b)}.aopt.cur .rd{border:6px solid var(--green)}
+.aopt b{font-size:14.5px;line-height:1.25}.aopt .tt{font-weight:800;font-size:16px;text-align:right}
+.altb.on{background:var(--red2);color:#fff}
 .altb{flex:none;height:32px;border-radius:99px;border:1.5px solid var(--red2);background:transparent;color:var(--red2);font-size:12.5px;font-weight:700;padding:0 10px;white-space:nowrap}
 .tro{font-size:11.5px;background:var(--gold);color:#2a1a00;border-radius:6px;padding:1px 6px;margin-left:4px;font-weight:700}
 .op{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
@@ -136,14 +143,6 @@ footer .sd b{color:var(--gold)}
  <p class="meta" style="margin:0">Escolha um ou mais.</p>
  <div class="opts" id="opts"></div>
  <div class="two"><button class="btn g" id="filLimpa">Limpar</button><button class="btn" data-close>Pronto</button></div>
-</div></div>
-
-<div class="ov" id="ovAlt" role="dialog" aria-modal="true" aria-labelledby="altT"><div class="sh">
- <h3 id="altT">Outras opções</h3>
- <p class="meta" style="margin:0" id="altSub"></p>
- <div id="altList"></div>
- <p class="note">Preços pesquisados em 17/12. Escolher uma opção troca o produto, o mercado e o previsto para todo o grupo.</p>
- <button class="btn g" style="width:100%;margin-top:12px" data-close>Fechar</button>
 </div></div>
 
 <div class="ov" id="ovNome" role="dialog" aria-modal="true" aria-labelledby="nomeT"><div class="sh">
@@ -230,9 +229,10 @@ function card(i){
  const who=ok&&s.por?`<span class="who">✓ ${esc(names[s.por]||'Alguém')}</span>`:'';
  return `<div class="it${ok?' ok':''}" data-id="${i.id}">
   <button class="ck" aria-label="${ok?'Desmarcar':'Marcar como pego'}: ${esc(i.n)}" aria-pressed="${ok}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-  <div><div class="top2"><div class="nm">${esc(i.n)}${i.tr?'<span class="tro">trocado</span>':''}</div>${i.a&&i.a.length?`<button class="altb" aria-label="Ver outras opções de ${esc(i.n)}">⇄ ${i.a.length+(i.tr?1:0)} opções</button>`:''}</div>
-  <div class="meta">${i.q?`<b>${esc(i.q)}</b>`:''}${i.p?` · previsto ${brl(i.p)}`:''}${i.e?'<span class="est">estimado</span>':''}<br>${i.x?'':'Melhor preço: '}<span class="loja">${esc(i.s)}</span>${i.u?` · ${esc(i.u)}`:''}</div>
+  <div><div class="top2"><div class="nm">${esc(i.n)}${i.tr?'<span class="tro">trocado</span>':''}</div>${i.a&&i.a.length?`<button class="altb${openA.has(i.id)?' on':''}" aria-expanded="${openA.has(i.id)}" aria-label="Outras marcas e supermercados de ${esc(i.n)}">${openA.has(i.id)?'Fechar ▴':'Outras marcas ▾'}</button>`:''}</div>
+  <div class="meta">${i.q?`<b>${esc(i.q)}</b>`:''}${i.p?` · previsto ${brl(i.p)}`:''}${i.e?'<span class="est">estimado</span>':''}<br>${i.x?'':(i.tr?'Escolhido: ':'Melhor preço: ')}<span class="loja">${esc(i.s)}</span>${i.u?` · ${esc(i.u)}`:''}</div>
   ${i.d?`<div class="dish">${esc(i.d)}</div>`:''}</div>
+  ${openA.has(i.id)?altPanel(i.id):''}
   <div class="pay"><span class="f"><label for="v_${i.id}">Pago</label><input class="val" id="v_${i.id}" inputmode="decimal" placeholder="${i.p?(+i.p).toFixed(2).replace('.',','):'0,00'}" value="${s.valor!=null?(+s.valor).toFixed(2).replace('.',','):''}" aria-label="Valor pago: ${esc(i.n)}"></span>${i.x?'':ondeHTML(i,s)}${who}${i.x?'<button class="del">remover</button>':''}</div>
  </div>`;
 }
@@ -285,18 +285,23 @@ async function save(id,data){
  if(!needDb())return;
  try{await db.doc('itens/'+id).update(data)}catch(e){$('st').textContent='Não consegui salvar ('+(e?.message||'erro')+').'}
 }
-function openAlt(id){
- const base=ITENS.find(i=>i.id===id);if(!base)return;const cur=eff(base),ch=st[id]?.alt;
- const opts=[{n:base.n,s:base.s,u:base.u,p:base.p,orig:1},...base.a];
- const isCur=o=>o.orig?!ch:(ch&&ch.n===o.n&&ch.s===o.s&&+ch.p===+o.p);
- $('altT').textContent=base.n;$('altSub').textContent=(base.q?base.q+' · ':'')+'atual: '+cur.s+' '+brl(cur.p);
- $('altList').innerHTML=opts.map((o,k)=>{const d=o.p-base.p,c=isCur(o);return `<div class="op${c?' cur':''}"><div><b>${esc(o.n)}</b>${o.orig?' <span class="meta">(sugestão original)</span>':''}<div class="meta"><span class="loja">${esc(o.s)}</span> · ${esc(o.u)}</div>${o.orig?'':`<span class="dif2 ${d>0?'mais':'menos'}">${d>0?'+':''}${brl(d)} vs. original</span>`}</div><div style="text-align:right"><div class="tt">${brl(o.p)}</div>${c?'<span class="who">✓ escolhida</span>':`<button class="btn" data-k="${k}">Escolher</button>`}</div></div>`}).join('');
- $('altList').onclick=ev=>{const b=ev.target.closest('[data-k]');if(!b||!needDb())return;const o=opts[+b.dataset.k];const patch={alt:o.orig?null:{n:o.n,s:o.s,u:o.u,p:o.p},em:Date.now()};st[id]={...(st[id]||{}),...patch};render();save(id,patch);close()};
- open('ovAlt');
+const openA=new Set();
+function altOpts(id){const base=ITENS.find(i=>i.id===id);return {base,opts:[{n:base.n,s:base.s,u:base.u,p:base.p,orig:1},...(base.a||[])]}}
+function altPanel(id){
+ const {base,opts}=altOpts(id),ch=st[id]?.alt;
+ const isCur=o=>o.orig?!(ch&&ch.n):(ch&&ch.n===o.n&&ch.s===o.s&&+ch.p===+o.p);
+ const sorted=opts.map((o,k)=>({...o,k})).sort((a,b)=>a.p-b.p);
+ return `<div class="altp"><h5>Toque para escolher (preço total para a quantidade da lista)</h5>${sorted.map(o=>{const d=o.p-base.p,c=isCur(o);return `<button class="aopt${c?' cur':''}" data-k="${o.k}" aria-pressed="${!!c}"><span class="rd"></span><span><b>${esc(o.n)}</b><br><span class="meta"><span class="loja">${esc(o.s)}</span> · ${esc(o.u)}${o.orig?' · sugestão original':''}</span></span><span><span class="tt">${brl(o.p)}</span><br>${o.orig?'':`<span class="dif2 ${d>0?'mais':'menos'}">${d>0?'+ '+brl(d):'− '+brl(-d)}</span>`}</span></button>`}).join('')}</div>`;
+}
+function chooseAlt(id,k){
+ if(!needDb())return;const {opts}=altOpts(id),o=opts[k];
+ const patch={alt:o.orig?null:{n:o.n,s:o.s,u:o.u,p:o.p},em:Date.now()};
+ st[id]={...(st[id]||{}),...patch};render();save(id,patch);
 }
 $('lista').addEventListener('click',e=>{
  const it=e.target.closest('.it');if(!it)return;const id=it.dataset.id;
- if(e.target.closest('.altb')){openAlt(id);return}
+ if(e.target.closest('.altb')){openA.has(id)?openA.delete(id):openA.add(id);render();return}
+ const ao=e.target.closest('.aopt');if(ao){chooseAlt(id,+ao.dataset.k);return}
  if(e.target.closest('.del')){if(needDb())db.doc('extras/'+id).delete().catch(()=>{});return}
  if(!e.target.closest('.ck'))return;
  if(id.startsWith('x')){if(!needDb())return;const x=extras[id]||{},ok=!x.ok,v=num($('v_'+id).value);extras[id]={...x,ok,valor:ok?(v??x.valor??null):x.valor??null,por:ok?me:null};render();db.doc('extras/'+id).update({ok,valor:extras[id].valor,por:extras[id].por}).catch(err=>{$('st').textContent='Não consegui salvar: '+(err?.message||'sem permissão')});return}
